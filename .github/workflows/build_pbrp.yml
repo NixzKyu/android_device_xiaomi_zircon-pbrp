@@ -89,7 +89,6 @@ jobs:
           cp -a "$GITHUB_WORKSPACE/device_tree" ~/pbrp/device/xiaomi/zircon
           rm -rf ~/pbrp/device/xiaomi/zircon/.git ~/pbrp/device/xiaomi/zircon/.github
           chmod +x ~/pbrp/device/xiaomi/zircon/recovery/root/system/bin/*.sh || true
-            --root "$HOME/pbrp" --no-backup || true
 
       - name: Compile PBRP vendor_boot.img
         shell: bash

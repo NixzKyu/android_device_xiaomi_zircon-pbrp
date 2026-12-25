@@ -26,7 +26,12 @@ PRODUCT_NAME := pb_zircon
 PRODUCT_BRAND := Redmi
 PRODUCT_MODEL := 23090RA98G
 PRODUCT_MANUFACTURER := Xiaomi
-PRODUCT_GMS_CLIENTID_BASE := android-xiaomi
+BOARD_VENDOR := xiaomi
+TARGET_VENDOR := xiaomi
+
+# PitchBlack Build Info
+MAINTAINER := NixzKyu
+PB_OFFICIAL := false
 
 # Vendor boot recovery indicator
 PRODUCT_PROPERTY_OVERRIDES += \
