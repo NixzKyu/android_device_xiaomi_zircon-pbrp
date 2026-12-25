@@ -1,4 +1,4 @@
-# PBRP Device Tree — Xiaomi Redmi Note 13 Pro+ 5G (`zircon` / `mt6886`)
+# PBRP Device Tree - Xiaomi Redmi Note 13 Pro+ 5G (`zircon` / `mt6886`)
 
 PitchBlack Recovery Project (PBRP) device tree for **Redmi Note 13 Pro+ 5G** (`zircon`, `23090RA98G`).
 
@@ -41,15 +41,10 @@ fastboot flash vendor_boot_b vendor_boot.img
 fastboot reboot recovery
 ```
 
-## Bugs
-
-- No bugs identified bcs no tester yet
-
 ## Credits
 
-- **NixzKyu** — PBRP device tree maintainer.
-- **PR (@Thetradergod)** — original OrangeFox device tree for Xiaomi `zircon` (base of this tree):  
-  https://github.com/pranshupal9897/orangefox_device_xiaomi_zircon
+- **NixzKyu** - PBRP device tree maintainer.
+- **PR (@Thetradergod)** - original device tree base for Xiaomi `zircon`.
 - [PitchBlack Recovery Project](https://github.com/PitchBlackRecoveryProject)
 - [TeamWin Recovery Project](https://github.com/TeamWin) and upstream contributors.
 

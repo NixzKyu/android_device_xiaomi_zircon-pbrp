@@ -1,3 +1,7 @@
+# PBRP - Xiaomi zircon (NixzKyu)
+# Copyright (C) 2026 PitchBlack Recovery Project - zircon (NixzKyu)
+# SPDX-License-Identifier: Apache-2.0
+
 name: Build PBRP for zircon
 
 on:
@@ -85,10 +89,6 @@ jobs:
           cp -a "$GITHUB_WORKSPACE/device_tree" ~/pbrp/device/xiaomi/zircon
           rm -rf ~/pbrp/device/xiaomi/zircon/.git ~/pbrp/device/xiaomi/zircon/.github
           chmod +x ~/pbrp/device/xiaomi/zircon/recovery/root/system/bin/*.sh || true
-
-      - name: Patch PBRP About UI
-        run: |
-          python3 "$GITHUB_WORKSPACE/device_tree/scripts/patch_pbrp_ui.py" \
             --root "$HOME/pbrp" --no-backup || true
 
       - name: Compile PBRP vendor_boot.img
@@ -104,7 +104,7 @@ jobs:
           cp -a "$HOME/.ccache/." "$CCACHE_DIR/" || true
           export TOP="$PWD"
           source build/envsetup.sh
-          lunch twrp_zircon-eng || lunch omni_zircon-eng || lunch pb_zircon-eng
+          lunch pb_zircon-eng
           set +e
           mka vendorbootimage -j"$(nproc --all)" 2>&1 | tee "$GITHUB_WORKSPACE/compile_output.log"
           BUILD_RC=${PIPESTATUS[0]}

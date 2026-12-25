@@ -1,4 +1,7 @@
 #!/system/bin/sh
+# PBRP - Xiaomi zircon (NixzKyu)
+# Copyright (C) 2026 PitchBlack Recovery Project - zircon (NixzKyu)
+# SPDX-License-Identifier: Apache-2.0
 # Post-fastbootd bring-up script for zircon (mt6886)
 
 for dev in 0-005a 1-005a; do

@@ -1,3 +1,8 @@
+//
+// PBRP - Xiaomi zircon (NixzKyu)
+// Copyright (C) 2026 PitchBlack Recovery Project - zircon (NixzKyu)
+// SPDX-License-Identifier: Apache-2.0
+//
 #include <fcntl.h>
 #include <stdint.h>
 #include <stdio.h>

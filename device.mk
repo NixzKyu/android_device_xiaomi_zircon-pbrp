@@ -1,5 +1,8 @@
 #
-# Copyright (C) 2026 OrangeFox Recovery Project - zircon (@Thetradergod)
+# PBRP device.mk for Xiaomi zircon
+# This project is maintained by GitHub user NixzKyu
+#
+# Copyright (C) 2026 PitchBlack Recovery Project - zircon (NixzKyu)
 # SPDX-License-Identifier: Apache-2.0
 #
 

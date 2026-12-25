@@ -1,5 +1,8 @@
 #
-# Copyright (C) 2026 OrangeFox Recovery Project - zircon (@Thetradergod)
+# PBRP BoardConfig.mk for Xiaomi zircon
+# This project is maintained by GitHub user NixzKyu
+#
+# Copyright (C) 2026 PitchBlack Recovery Project - zircon (NixzKyu)
 # SPDX-License-Identifier: Apache-2.0
 #
 
@@ -33,16 +36,17 @@ TARGET_NO_BOOTLOADER := true
 TARGET_USES_UEFI := true
 
 # Build Flags
+ALLOW_MISSING_DEPENDENCIES := true
+ALLOW_MISSING_DEPENDENCIES := true
 BUILD_BROKEN_DUP_RULES := true
 BUILD_BROKEN_ELF_PREBUILT_PRODUCT_COPY_FILES := true
-ALLOW_MISSING_DEPENDENCIES := true
 
 # Crypto / FBEv2 (MITEE + KeyMint 2.0; high patch date prevents anti-rollback)
-TW_INCLUDE_CRYPTO := true
-TW_INCLUDE_CRYPTO_FBE := true
+PB_INCLUDE_CRYPTO := true
+PB_INCLUDE_CRYPTO_FBE := true
 BOARD_USES_METADATA_PARTITION := true
-TW_INCLUDE_FBE_METADATA_DECRYPT := true
-TW_USE_FSCRYPT_POLICY := 2
+PB_INCLUDE_FBE_METADATA_DECRYPT := true
+PB_USE_FSCRYPT_POLICY := 2
 PLATFORM_VERSION := 15
 PLATFORM_VERSION_LAST_STABLE := $(PLATFORM_VERSION)
 PLATFORM_SECURITY_PATCH := 2099-12-31
@@ -66,7 +70,6 @@ BOARD_BOOT_HEADER_VERSION := 4
 BOARD_DTB_SIZE := 275488
 BOARD_DTB_OFFSET := 0x07C88000
 BOARD_HEADER_SIZE := 2128
-# Keep cmdline clean (NO androidboot.selinux=permissive) so booted ROMs retain SELinux Enforcing
 BOARD_VENDOR_CMDLINE := bootopt=64S3,32N2,64N2
 
 BOARD_MKBOOTIMG_ARGS += --dtb $(TARGET_PREBUILT_DTB)
@@ -127,46 +130,61 @@ BOARD_AVB_ENABLE := true
 TARGET_INIT_VENDOR_LIB := libinit_zircon
 TARGET_RECOVERY_DEVICE_MODULES := libinit_zircon
 
-# Recovery UI & Features
-TW_FRAMERATE := 120
-TW_Y_OFFSET := 106
-TW_H_OFFSET := -106
-TW_THEME := portrait_hdpi
-TW_BRIGHTNESS_PATH := "/sys/class/leds/lcd-backlight/brightness"
-TW_DEFAULT_BRIGHTNESS := 8000
-TW_MAX_BRIGHTNESS := 16383
-TW_DEFAULT_LANGUAGE := en
-TW_EXTRA_LANGUAGES := false
-TW_NO_LEGACY_PROPS := true
-TW_NO_BIND_SYSTEM := true
-TW_USE_SERIALNO_PROPERTY_FOR_DEVICE_ID := true
+# Recovery UI
+PB_FRAMERATE := 60
+PB_Y_OFFSET := 106
+PB_H_OFFSET := -106
+PB_CUSTOM_THEME := $(DEVICE_PATH)/res
+
+# Torch & Brightness
+PB_INCLUDE_TORCH := true
+PB_TORCH_PATH := "/sys/class/leds/zircon_torch0/"
+PB_BRIGHTNESS_PATH := "/sys/class/leds/lcd-backlight/brightness"
+PB_DEFAULT_BRIGHTNESS := 8000
+PB_MAX_BRIGHTNESS := 16383
+
+# Lang
+PB_DEFAULT_LANGUAGE := en
+PB_EXTRA_LANGUAGES := false
+
+# Vendor & Legacy
+PB_INCLUDE_VENDOR := true
+PB_NO_LEGACY_PROPS := true
+PB_NO_BIND_SYSTEM := true
+PB_USE_SERIALNO_PROPERTY_FOR_DEVICE_ID := true
 RECOVERY_SDCARD_ON_DATA := true
-TW_BACKUP_EXCLUSIONS := /data/fonts
-TW_INPUT_BLACKLIST := "hbtp_vm"
-TW_LOAD_VENDOR_MODULES := "haptic.ko"
-TW_SUPPORT_INPUT_AIDL_HAPTICS := true
-TW_SUPPORT_INPUT_AIDL_HAPTICS_FQNAME := "IVibrator/vibratorfeature"
-TW_CUSTOM_CPU_TEMP_PATH := "/sys/class/thermal/thermal_zone47/temp"
-TW_BATTERY_SYSFS_WAIT_SECONDS := 6
+PB_BACKUP_EXCLUSIONS := /data/fonts
+PB_INPUT_BLACKLIST := "hbtp_vm"
+PB_LOAD_VENDOR_MODULES := "haptic.ko"
+PB_SUPPORT_INPUT_AIDL_HAPTICS := true
+PB_SUPPORT_INPUT_AIDL_HAPTICS_FQNAME := "IVibrator/vibratorfeature"
+PB_CUSTOM_CPU_TEMP_PATH := "/sys/class/thermal/thermal_zone47/temp"
+PB_BATTERY_SYSFS_WAIT_SECONDS := 6
 TARGET_USE_CUSTOM_LUN_FILE_PATH := /config/usb_gadget/g1/functions/mass_storage.usb0/lun.%d/file
-TW_DEVICE_VERSION := Redmi_Note_13_Pro+ | @Thetradergod
-MAINTAINER := PR (@Thetradergod)
+
+# PBRP Flags
+PB_DISABLE_DEFAULT_DM_VERITY := true
+
+# Device Info & Credits
+PB_DEVICE_CODENAME := zircon
+PB_DEVICE_VERSION := Redmi_Note_13_Pro+ | NixzKyu
+PB_MAINTAINER := NixzKyu
 
 # Fastbootd & Debug
-TW_INCLUDE_FASTBOOTD := true
+PB_INCLUDE_FASTBOOTD := true
 TARGET_USES_LOGD := true
 TWRP_INCLUDE_LOGCAT := true
-TW_INCLUDE_RESETPROP := true
-TW_INCLUDE_REPACKTOOLS := true
-TW_INCLUDE_LIBRESETPROP := true
-TW_INCLUDE_LPDUMP := true
-TW_INCLUDE_LPTOOLS := true
-TW_EXCLUDE_DEFAULT_USB_INIT := true
-TW_EXCLUDE_APEX := true
-TW_USE_NEW_MINADBD := true
+PB_INCLUDE_RESETPROP := true
+PB_INCLUDE_REPACKTOOLS := true
+PB_INCLUDE_LIBRESETPROP := true
+PB_INCLUDE_LPDUMP := true
+PB_INCLUDE_LPTOOLS := true
+PB_EXCLUDE_DEFAULT_USB_INIT := true
+PB_EXCLUDE_APEX := true
+PB_USE_NEW_MINADBD := true
 
 # Filesystems
-TW_INCLUDE_NTFS_3G := true
-TW_INCLUDE_FUSE_NTFS := true
-TW_INCLUDE_FUSE_EXFAT := true
+PB_INCLUDE_NTFS_3G := true
+PB_INCLUDE_FUSE_NTFS := true
+PB_INCLUDE_FUSE_EXFAT := true
 TARGET_USES_MKE2FS := true
