@@ -1,9 +1,8 @@
-<description>Copyright 2018-2020 PitchBlackRecoveryProject</description>
 <?xml version="1.0"?>
 <recovery>
 	<details>
 		<resolution width="1080" height="1920"/>
-		<author>TeamWin & PBRP</author>
+		<author>TeamWin &amp; PBRP</author>
 		<title>PitchBlack Recovery Profeject</title>
 		<description>Copyright 2018-2020 PitchBlackRecoveryProject</description>
 		<preview>preview.png</preview>
