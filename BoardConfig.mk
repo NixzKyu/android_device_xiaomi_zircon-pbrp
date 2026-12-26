@@ -133,9 +133,8 @@ TARGET_RECOVERY_DEVICE_MODULES := libinit_zircon
 TW_FRAMERATE := 60
 TW_Y_OFFSET := 106
 TW_H_OFFSET := -106
-# TW_CUSTOM_THEME is disabled: res/ is kept in tree but the incomplete custom
-# theme caused bootloop. Use PBRP default theme for stability.
-# TW_CUSTOM_THEME := $(DEVICE_PATH)/res
+TW_THEME := portrait_hdpi
+TW_STATUS_ICONS_ALIGN := center
 TW_BRIGHTNESS_PATH := "/sys/class/leds/lcd-backlight/brightness"
 TW_DEFAULT_BRIGHTNESS := 8000
 TW_MAX_BRIGHTNESS := 16383
@@ -154,14 +153,8 @@ TW_CUSTOM_CPU_TEMP_PATH := "/sys/class/thermal/thermal_zone47/temp"
 TW_BATTERY_SYSFS_WAIT_SECONDS := 6
 TARGET_USE_CUSTOM_LUN_FILE_PATH := /config/usb_gadget/g1/functions/mass_storage.usb0/lun.%d/file
 
-# PitchBlack Recovery Specifics
-PB_DISABLE_DEFAULT_DM_VERITY := true
-PB_DISABLE_DEFAULT_TREBLE_COMP := true
-PB_TORCH_PATH := "/sys/class/leds/zircon_torch0"
-
-# Device Info & Credits
-PB_MAINTAINER := NixzKyu
-MAINTAINER := NixzKyu
+# Device Info
+TW_DEVICE_VERSION := zircon-NixzKyu
 
 # Fastbootd & Debug
 TW_INCLUDE_FASTBOOTD := true

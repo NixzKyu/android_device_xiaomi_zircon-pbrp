@@ -1,13 +1,12 @@
 #
-# PBRP AndroidProducts.mk for Xiaomi zircon
-# This project is maintained by GitHub user NixzKyu
+# AndroidProducts.mk for Xiaomi zircon
 #
-# Copyright (C) 2026 PitchBlack Recovery Project - zircon (NixzKyu)
+# Copyright (C) 2026 NixzKyu
 # SPDX-License-Identifier: Apache-2.0
 #
 
 PRODUCT_MAKEFILES := \
-    $(LOCAL_DIR)/pb_zircon.mk
+    $(LOCAL_DIR)/twrp_zircon.mk
 
 COMMON_LUNCH_CHOICES := \
-    pb_zircon-eng
+    twrp_zircon-eng

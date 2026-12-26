@@ -1,0 +1,209 @@
+name: Build TWRP for zircon
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_tag:
+        description: "Build tag/label"
+        required: false
+        default: "TWRP-3.7.1"
+        type: string
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 180
+
+    steps:
+      - name: Free Runner Disk Space
+        uses: jlumbroso/free-disk-space@main
+        with:
+          tool-cache: true
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: true
+          docker-images: true
+          swap-storage: false
+
+      - name: Setup Swap Space
+        uses: pierotofy/set-swap-space@master
+        with:
+          swap-size-gb: 12
+
+      - name: Check Disk & RAM
+        run: |
+          df -h
+          free -h
+          nproc --all
+
+      - name: Checkout Device Tree
+        uses: actions/checkout@v4
+        with:
+          path: device_tree
+
+      - name: Install Build Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            aria2 bc bison build-essential ccache curl flex \
+            g++-multilib gcc-multilib git git-lfs gnupg gperf \
+            lib32ncurses5-dev lib32readline-dev lib32z1-dev \
+            libelf-dev liblz4-tool libncurses5 libncurses5-dev \
+            libssl-dev libxml2 libxml2-utils lzop pngcrush rsync \
+            schedtool squashfs-tools xsltproc zip zlib1g-dev \
+            python3 python3-pip python3-lz4 python-is-python3
+
+          sudo mkdir -p /usr/local/bin
+          sudo curl -fsSL -o /usr/local/bin/repo https://storage.googleapis.com/git-repo-downloads/repo
+          sudo chmod a+x /usr/local/bin/repo
+
+          git config --global user.name "NixzKyu"
+          git config --global user.email "nixzkyu@users.noreply.github.com"
+
+      - name: Setup ccache
+        uses: actions/cache@v4
+        with:
+          path: ~/.ccache
+          key: twrp-ccache-a12.1-${{ runner.os }}-${{ github.ref_name }}
+          restore-keys: |
+            twrp-ccache-a12.1-${{ runner.os }}-${{ github.ref_name }}
+            twrp-ccache-a12.1-${{ runner.os }}-
+
+      - name: Configure ccache
+        run: |
+          mkdir -p "$HOME/.ccache"
+          mkdir -p "$RUNNER_TEMP/ccache-tmp"
+          ccache -M 10G
+          ccache -o compression=true
+          ccache -o compiler_check=content
+          ccache -o temporary_dir="$RUNNER_TEMP/ccache-tmp"
+          ccache -z
+          ccache -s
+
+      - name: Sync TWRP Sources
+        run: |
+          mkdir -p ~/twrp
+          cd ~/twrp
+
+          repo init --depth=1 \
+            -u https://github.com/minimal-manifest-twrp/platform_manifest_twrp_aosp.git \
+            -b twrp-12.1
+
+          repo sync -c \
+            --no-tags \
+            --no-clone-bundle \
+            --optimized-fetch \
+            --prune \
+            -j"$(nproc --all)"
+
+          df -h
+
+      - name: Install Device Tree into TWRP Source
+        run: |
+          mkdir -p ~/twrp/device/xiaomi
+          rm -rf ~/twrp/device/xiaomi/zircon
+          cp -a "$GITHUB_WORKSPACE/device_tree" ~/twrp/device/xiaomi/zircon
+          rm -rf ~/twrp/device/xiaomi/zircon/.git ~/twrp/device/xiaomi/zircon/.github
+          ls -la ~/twrp/device/xiaomi/zircon
+
+      - name: Compile TWRP vendor_boot.img
+        shell: bash
+        run: |
+          cd ~/twrp
+          set -Ee -o pipefail
+
+          export ALLOW_MISSING_DEPENDENCIES=true
+          export LC_ALL=C
+          export USE_CCACHE=1
+          export CCACHE_DIR="$PWD/out/.ccache"
+          export CCACHE_TEMPDIR="$PWD/out/.ccache-tmp"
+          export CCACHE_EXEC="$(command -v ccache)"
+          export CCACHE_COMPRESS=1
+          mkdir -p "$CCACHE_DIR" "$CCACHE_TEMPDIR"
+          cp -a "$HOME/.ccache/." "$CCACHE_DIR/" || true
+          ccache -o temporary_dir="$CCACHE_TEMPDIR"
+
+          JOBS="$(nproc --all)"
+          echo "================================"
+          echo "TWRP 3.7.1 BUULF FOR ZIRCON"
+          echo "Maintainer: NixzKyu"
+          echo "Variant: A14-16 / HyperOS 1-3"
+          echo "Jobs: $JOBS"
+          echo "================================"
+
+          source build/envsetup.sh
+          lunch twrp_zircon-eng
+
+          set +e
+          mka vendorbootimage -j"$JOBS" 2>&1 | tee "$GITHUB_WORKSPACE/compile_output.log"
+          BUILD_RC=${PIPESTATUS[0]}
+          set -e
+
+          ccache -s
+          ls -lh out/target/product/zircon/ || true
+          cp -a "$CCACHE_DIR/." "$HOME/.ccache/" || true
+          exit "$BUILD_RC"
+
+      - name: Prepare Artifacts (Enforcing + Permissive + SHA256)
+        id: artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          IMG="$HOME/twrp/out/target/product/zircon/vendor_boot.img"
+          test -f "$IMG"
+
+          TAG="${{ inputs.build_tag }}"
+          DATE="$(date -u +%Y%m%d)"
+          TW_VERSION="${TAG#TWRP-}"
+          BASE="twrp_${TW_VERSION}-zircon"
+          OUT="$GITHUB_WORKSPACE/release_out"
+          mkdir -p "$OUT"
+
+          ENF="$OUT/${BASE}-Enforcing-${DATE}.img"
+          PERM="$OUT/${BASE}-Permissive-${DATE}.img"
+
+          python3 "$GITHUB_WORKSPACE/device_tree/scripts/make_variant_vb.py" "$IMG" "$ENF" "$PERM" "bootopt=64S3,32N2,64N2" "bootopt=64S3,32N2,64N2 androidboot.selinux=permissive"
+
+          cd "$OUT"
+          sha256sum ./*.img > sha256sums.txt
+          echo "----"
+          ls -lh
+          echo "----"
+          cat sha256sums.txt
+
+          echo "enforcing_name=${BASE}-Enforcing-${DATE}.img" >> "$GITHUB_OUTPUT"
+          echo "permissive_name=${BASE}-Permissive-${DATE}.img" >> "$GITHUB_OUTPUT"
+
+      - name: Upload Enforcing Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.artifacts.outputs.enforcing_name }}
+          path: release_out/*Enforcing-*.img
+          if-no-files-found: error
+          compression-level: 0
+
+      - name: Upload Permissive Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.artifacts.outputs.permissive_name }}
+          path: release_out/*Permissive-*.img
+          if-no-files-found: error
+          compression-level: 0
+
+      - name: Upload SHA256 Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.build_tag }}-sha256sums
+          path: release_out/sha256sums.txt
+          if-no-files-found: error
+          compression-level: 0
+
+      - name: Upload Failure Logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: TWRP-zircon-failure-logs
+          path: |
+            compile_output.log
+          if-no-files-found: ignore
