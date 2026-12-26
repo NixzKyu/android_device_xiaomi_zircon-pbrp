@@ -123,26 +123,28 @@ jobs:
           IMG="$HOME/pbrp/out/target/product/zircon/vendor_boot.img"
           test -f "$IMG"
           TAG="$BUILD_TAG"
-          PREFIX="${TAG}-Unofficial-zircon"
+          DATE="$(date -u +%Y%m%d)"
+          VERSION="${TAG#PBRP-}"
+          BASE="pbrp_${VERSION}_zircon"
           mkdir -p "$GITHUB_WORKSPACE/build_out"
           python3 "$GITHUB_WORKSPACE/device_tree/scripts/make_variant_vb.py" \
             "$IMG" \
-            "$GITHUB_WORKSPACE/build_out/${PREFIX}-Enforcing-vendor_boot.img" \
-            "$GITHUB_WORKSPACE/build_out/${PREFIX}-Permissive-vendor_boot.img" \
+            "$GITHUB_WORKSPACE/build_out/${BASE}-Enforcing-${DATE}.img" \
+            "$GITHUB_WORKSPACE/build_out/${BASE}-Permissive-${DATE}.img" \
             "bootopt=64S3,32N2,64N2" \
             "bootopt=64S3,32N2,64N2 androidboot.selinux=permissive"
           cd "$GITHUB_WORKSPACE/build_out"
           sha256sum *.img > sha256sums.txt
           cat sha256sums.txt
           ls -lh
-          echo "enforcing_name=${PREFIX}-Enforcing-vendor_boot.img" >> "$GITHUB_OUTPUT"
-          echo "permissive_name=${PREFIX}-Permissive-vendor_boot.img" >> "$GITHUB_OUTPUT"
+          echo "enforcing_name=${BASE}-Enforcing-${DATE}.img" >> "$GITHUB_OUTPUT"
+          echo "permissive_name=${BASE}-Permissive-${DATE}.img" >> "$GITHUB_OUTPUT"
 
       - name: Upload Enforcing Artifact
         uses: actions/upload-artifact@v4
         with:
           name: ${{ steps.variants.outputs.enforcing_name }}
-          path: build_out/*Enforcing-vendor_boot.img
+          path: build_out/*-Enforcing-*.img
           if-no-files-found: error
           compression-level: 0
 
@@ -150,7 +152,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ${{ steps.variants.outputs.permissive_name }}
-          path: build_out/*Permissive-vendor_boot.img
+          path: build_out/*-Permissive-*.img
           if-no-files-found: error
           compression-level: 0
 

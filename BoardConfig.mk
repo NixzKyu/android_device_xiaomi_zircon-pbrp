@@ -133,8 +133,9 @@ TARGET_RECOVERY_DEVICE_MODULES := libinit_zircon
 TW_FRAMERATE := 60
 TW_Y_OFFSET := 106
 TW_H_OFFSET := -106
-TW_CUSTOM_THEME := $(DEVICE_PATH)/res
-# Keep TW_THEME unset when TW_CUSTOM_THEME is set
+# TW_CUSTOM_THEME is disabled: res/ is kept in tree but the incomplete custom
+# theme caused bootloop. Use PBRP default theme for stability.
+# TW_CUSTOM_THEME := $(DEVICE_PATH)/res
 TW_BRIGHTNESS_PATH := "/sys/class/leds/lcd-backlight/brightness"
 TW_DEFAULT_BRIGHTNESS := 8000
 TW_MAX_BRIGHTNESS := 16383
