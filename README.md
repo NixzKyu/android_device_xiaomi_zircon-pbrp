@@ -17,19 +17,23 @@ PitchBlack Recovery Project (PBRP) device tree for **Redmi Note 13 Pro+ 5G** (`z
 | Partitions | Dynamic partitions / super (`erofs` logical partitions) |
 | Encryption | FBEv2 (`aes-256-xts:aes-256-cts:v2+inlinecrypt_optimized`), metadata decrypt, KeyMint 2.0 (MITEE) |
 
-## Build (GitHub Actions / local)
+## Build
 
-The included workflow builds with the PBRP `android-12.1` manifest:
+### Manual (PBRP standard)
 
-```sh
-repo init --depth=1 -u https://github.com/PitchBlackRecoveryProject/manifest_pb -b android-12.1
+```bash
+repo init -u https://github.com/PitchBlackRecoveryProject/manifest_pb -b android-12.1
 repo sync -c --no-tags --no-clone-bundle -j4
 
 # place this tree at: device/xiaomi/zircon
 source build/envsetup.sh
 lunch pb_zircon-eng
-mka vendorbootimage -j$(nproc)
+mka pbrp
 ```
+
+### GitHub Actions
+
+Workflow **Build PBRP for zircon** (`.github/workflows/build_pbrp.yml`) builds with manifest PBRP `android-12.1`.
 
 Output: `out/target/product/zircon/vendor_boot.img`
 
@@ -43,8 +47,7 @@ fastboot reboot recovery
 
 ## Credits
 
-- **NixzKyu** - PBRP device tree maintainer.
-- **PR (@Thetradergod)** - original device tree base for Xiaomi `zircon`.
+- **NixzKyu** (<arkhan.nixstudios@gmail.com>) - Maintainer & PBRP zircon device tree.
 - [PitchBlack Recovery Project](https://github.com/PitchBlackRecoveryProject)
 - [TeamWin Recovery Project](https://github.com/TeamWin) and upstream contributors.
 

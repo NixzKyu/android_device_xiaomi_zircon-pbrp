@@ -90,7 +90,7 @@ jobs:
           rm -rf ~/pbrp/device/xiaomi/zircon/.git ~/pbrp/device/xiaomi/zircon/.github
           chmod +x ~/pbrp/device/xiaomi/zircon/recovery/root/system/bin/*.sh || true
 
-      - name: Compile PBRP vendor_boot.img
+      - name: Compile PBRP
         shell: bash
         run: |
           cd ~/pbrp
@@ -105,7 +105,7 @@ jobs:
           source build/envsetup.sh
           lunch pb_zircon-eng
           set +e
-          mka vendorbootimage -j"$(nproc --all)" 2>&1 | tee "$GITHUB_WORKSPACE/compile_output.log"
+          mka pbrp -j"$(nproc --all)" 2>&1 | tee "$GITHUB_WORKSPACE/compile_output.log"
           BUILD_RC=${PIPESTATUS[0]}
           set -e
           ccache -s

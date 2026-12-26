@@ -442,7 +442,7 @@
 			<text>
 				<font resource="font_sub_header" color="%sub_header_color%"/>
 				<placement x="180" y="%row14a_y%"/>
-				<text>Original Device Tree: PR (@Thetradergod)</text>
+				<text>Device Tree: NixzKyu</text>
 			</text>
 			<text>
 				<font resource="font_pb_tools" color="%sub_header_color%"/>
