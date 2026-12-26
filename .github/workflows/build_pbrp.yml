@@ -105,7 +105,8 @@ jobs:
           source build/envsetup.sh
           lunch pb_zircon-eng
           set +e
-          mka pbrp -j"$(nproc --all)" 2>&1 | tee "$GITHUB_WORKSPACE/compile_output.log"
+          # zircon uses vendor_boot recovery; vendorbootimage is the proven target for this tree
+          mka vendorbootimage -j"$(nproc --all)" 2>&1 | tee "$GITHUB_WORKSPACE/compile_output.log"
           BUILD_RC=${PIPESTATUS[0]}
           set -e
           ccache -s

@@ -19,7 +19,7 @@ PitchBlack Recovery Project (PBRP) device tree for **Redmi Note 13 Pro+ 5G** (`z
 
 ## Build
 
-### Manual (PBRP standard)
+### Manual (PBRP manifest)
 
 ```bash
 repo init -u https://github.com/PitchBlackRecoveryProject/manifest_pb -b android-12.1
@@ -28,8 +28,10 @@ repo sync -c --no-tags --no-clone-bundle -j4
 # place this tree at: device/xiaomi/zircon
 source build/envsetup.sh
 lunch pb_zircon-eng
-mka pbrp
+mka vendorbootimage
 ```
+
+> Catatan: zircon adalah device recovery `vendor_boot` (tanpa partisi recovery terpisah), jadi target build yang dipakai adalah `vendorbootimage`.
 
 ### GitHub Actions
 
